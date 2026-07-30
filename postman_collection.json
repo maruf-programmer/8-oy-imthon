@@ -1,0 +1,611 @@
+{
+  "info": {
+    "name": "EduFree Online Course and Freelance Platform API",
+    "description": "EduFree platformasi barcha API endpointlari to'plami. Barcha so'rovlar asinxron ishlaydi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Autentifikatsiya",
+      "item": [
+        {
+          "name": "Ro'yxatdan o'tish (Oddiy user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+998901234567\",\n  \"full_name\": \"Ali Valiyev\",\n  \"email\": \"ali@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Tizimga kirish (Login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "+998901234567"
+                },
+                {
+                  "key": "password",
+                  "value": "password123"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Access tokenni yangilash (Refresh)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "SuperAdmin yaratish (Maxsus)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+998998887766\",\n  \"full_name\": \"Asosiy Admin\",\n  \"email\": \"admin@edufree.uz\",\n  \"password\": \"adminpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register-admin?secret_key=admin_kod_9988",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register-admin"],
+              "query": [
+                {
+                  "key": "secret_key",
+                  "value": "admin_kod_9988"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Foydalanuvchilar va Profillar",
+      "item": [
+        {
+          "name": "Shaxsiy ma'lumotlarni olish (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Profilni tahrirlash",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Ali Qodirov\",\n  \"email\": \"ali_new@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "O'qituvchilikka ko'tarilish (Teacher profile)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 28,\n  \"specialty\": \"Senior Python Developer\",\n  \"experience_years\": 6,\n  \"phone\": \"+998901234567\",\n  \"address\": \"Toshkent sh., Yunusobod tumani\",\n  \"telegram_username\": \"@ali_python\",\n  \"bio\": \"Python va Django/FastAPI bo'yicha ko'p yillik tajribaga ega dasturchi.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/me/upgrade-teacher",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me", "upgrade-teacher"]
+            }
+          }
+        },
+        {
+          "name": "Freelancer roliga ko'tarilish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/me/upgrade-freelancer",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me", "upgrade-freelancer"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Kurslar va Videolar",
+      "item": [
+        {
+          "name": "Barcha faol kurslarni ko'rish",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"]
+            }
+          }
+        },
+        {
+          "name": "Yangi kurs yaratish (Faqat O'qituvchi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"FastAPI Asinxron loyihalar\",\n  \"price\": 299000,\n  \"description\": {\n    \"Mundarija\": \"1. Kirish, 2. DB ulanish, 3. Celery va Redis, 4. Nginx deployment\",\n    \"Talablar\": \"Python asoslarini bilish va docker bo'yicha tushunchalar.\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses"]
+            }
+          }
+        },
+        {
+          "name": "Kursga video qo'shish (Faqat O'qituvchi/Egasi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"1-dars. Kirish va loyiha papka tuzilmasi\",\n  \"google_drive_link\": \"https://drive.google.com/file/d/1abc123-xyz_mock/view\",\n  \"is_locked\": false,\n  \"order\": 1,\n  \"price\": 0.0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/1/videos",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "1", "videos"]
+            }
+          }
+        },
+        {
+          "name": "Kurs tafsilotlarini olish",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/courses/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "1"]
+            }
+          }
+        },
+        {
+          "name": "Kursni faollashtirish (Status = true)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/courses/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "courses", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Kurs Xaridlari",
+      "item": [
+        {
+          "name": "Kurs sotib olish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/purchases/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "purchases", "1"]
+            }
+          }
+        },
+        {
+          "name": "Mening xaridlarim",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/purchases/my",
+              "host": ["{{base_url}}"],
+              "path": ["api", "purchases", "my"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Kommentariyalar",
+      "item": [
+        {
+          "name": "Izoh (Kommentariya) qoldirish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"video_id\": 1,\n  \"text\": \"Juda foydali va ajoyib dars bo'libdi! Katta rahmat.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments"]
+            }
+          }
+        },
+        {
+          "name": "Izohga javob qaytarish (Reply)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"video_id\": 1,\n  \"text\": \"Arziydi! Savollar bo'lsa bemalol guruhda berishingiz mumkin.\",\n  \"parent_comment_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments"]
+            }
+          }
+        },
+        {
+          "name": "Video bo'yicha kommentariyalarni olish",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/comments/video/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments", "video", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Freelance Bo'limi",
+      "item": [
+        {
+          "name": "Yangi vakansiya (ish) joylash",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_name\": \"SmartTech MChJ\",\n  \"phone\": \"+998909998877\",\n  \"telegram_username\": \"@smarttech_ceo\",\n  \"description\": \"FastAPI orqali asinxron API yozib beradigan frilanser kerak. Ish hajmi 2 hafta, to'lov kelishilgan holda.\",\n  \"price\": \"3,000,000 UZS\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/freelance/vacancies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "freelance", "vacancies"]
+            }
+          }
+        },
+        {
+          "name": "Barcha vakansiyalarni ko'rish",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/freelance/vacancies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "freelance", "vacancies"]
+            }
+          }
+        },
+        {
+          "name": "Rezyume (CV) yuklash/yangilash",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Vali Aliyev\",\n  \"age\": 22,\n  \"phone\": \"+998901112233\",\n  \"telegram_username\": \"@vali_dev\",\n  \"specialty\": \"Junior Python Developer\",\n  \"expected_salary\": \"$400\",\n  \"previous_work\": \"Vite+FastAPI loyihalarni mustaqil bajarganman, Github portfolio mavjud.\",\n  \"experience\": \"1 yil\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/freelance/cv",
+              "host": ["{{base_url}}"],
+              "path": ["api", "freelance", "cv"]
+            }
+          }
+        },
+        {
+          "name": "Barcha rezyumelarni ko'rish",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/freelance/cvs?specialty=Python&experience=1 yil",
+              "host": ["{{base_url}}"],
+              "path": ["api", "freelance", "cvs"],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "Python"
+                },
+                {
+                  "key": "experience",
+                  "value": "1 yil"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. SuperAdmin Dashboard va CRUD",
+      "item": [
+        {
+          "name": "Admin statistikasini olish (Redis Cache)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Sotuvlar (Xaridlar) tarixi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/sales",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Barcha foydalanuvchilarni ko'rish (CRUD)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "Foydalanuvchi ma'lumotlarini o'zgartirish (Status/Roles)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Ali Tahrirlangan\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/1?is_active=false",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "1"],
+              "query": [
+                {
+                  "key": "is_active",
+                  "value": "false"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "JWT_ACCESS_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "JWT_REFRESH_TOKEN_HERE",
+      "type": "string"
+    }
+  ]
+}

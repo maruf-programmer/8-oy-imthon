@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Kurs va Freelance Platformasi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Parallax 3D Orqa fon aylanalar -->
+  <div class="bg-circle bg-circle-1" id="circle1"></div>
+  <div class="bg-circle bg-circle-2" id="circle2"></div>
+
+  <!-- Bosh Navigatsiya Paneli (Glassmorphism Navbar) -->
+  <header>
+    <div class="container navbar">
+      <a href="#" class="logo" onclick="switchView('home')">
+        <span>Edu</span>Free
+      </a>
+      
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#" id="nav-home" class="active" onclick="switchView('home')">Bosh sahifa</a></li>
+          <li><a href="#" id="nav-courses" onclick="switchView('courses')">Kurslar</a></li>
+          <li><a href="#" id="nav-teachers" onclick="switchView('teachers')">O'qituvchilar</a></li>
+          <li><a href="#" id="nav-freelance" onclick="switchView('freelance')">Freelance</a></li>
+          <li><a href="#" id="nav-profile" onclick="switchView('profile')" style="display: none;">Mening profilim</a></li>
+          <li><a href="#" id="nav-admin" onclick="switchView('admin')" style="display: none; color: #fbbf24;">Admin panel</a></li>
+        </ul>
+      </nav>
+
+      <!-- Tema almashtirish va Autentifikatsiya tugmalari -->
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <!-- Birlashtirilgan yagona sozlamalar menyusi (Choose type) -->
+        <div class="settings-menu-wrapper" style="position: relative; display: inline-block;">
+          <button class="settings-toggle-btn" onclick="toggleSettingsMenu(event)" style="background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: var(--text-primary); transition: all 0.3s ease; box-shadow: 0 4px 12px var(--shadow-color);">
+            🌙
+          </button>
+          
+          <div class="settings-dropdown-menu" id="settingsDropdownMenu" style="display: none; position: absolute; right: 0; top: 48px; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; box-shadow: 0 10px 30px var(--shadow-color); width: 220px; z-index: 1000; padding: 10px 0; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+            
+            <!-- Submenu 1: Mavzular -->
+            <div class="menu-item-with-submenu" style="position: relative;">
+              <div class="menu-item-link">
+                <span>🌓 Mavzular (Theme)</span>
+                <span style="font-size: 9px; opacity: 0.6;">▶</span>
+              </div>
+              <div class="submenu-container" style="position: absolute; right: 224px; top: 0; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; box-shadow: 0 10px 30px var(--shadow-color); width: 170px; padding: 8px 0; z-index: 1001; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+                <div class="submenu-item" onclick="setTheme('light')">☀️ Light</div>
+                <div class="submenu-item" onclick="setTheme('dark')">🌙 Dark</div>
+                <div class="submenu-item" onclick="setTheme('green')">🌿 Green</div>
+                <div class="submenu-item" onclick="setTheme('blue')">💧 Blue</div>
+                <div class="submenu-item" onclick="setTheme('purple')">🔮 Purple</div>
+              </div>
+            </div>
+
+            <!-- Submenu 2: Shriftlar -->
+            <div class="menu-item-with-submenu" style="position: relative;">
+              <div class="menu-item-link">
+                <span>🔤 Shriftlar (Font)</span>
+                <span style="font-size: 9px; opacity: 0.6;">▶</span>
+              </div>
+              <div class="submenu-container" style="position: absolute; right: 224px; top: 0; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; box-shadow: 0 10px 30px var(--shadow-color); width: 170px; padding: 8px 0; z-index: 1001; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+                <div class="submenu-item" onclick="changeFont('default')" style="font-family: 'Outfit';">Outfit (Default)</div>
+                <div class="submenu-item" onclick="changeFont('system')" style="font-family: system-ui;">System Font</div>
+                <div class="submenu-item" onclick="changeFont('algerian')" style="font-family: 'Algerian';">Algerian</div>
+                <div class="submenu-item" onclick="changeFont('arial')" style="font-family: 'Arial';">Arial</div>
+                <div class="submenu-item" onclick="changeFont('arial-black')" style="font-family: 'Arial Black';">Arial Black</div>
+              </div>
+            </div>
+
+            <!-- Submenu 3: Matn ranglari -->
+            <div class="menu-item-with-submenu" style="position: relative;">
+              <div class="menu-item-link">
+                <span>🎨 Matn Ranglari</span>
+                <span style="font-size: 9px; opacity: 0.6;">▶</span>
+              </div>
+              <div class="submenu-container" style="position: absolute; right: 224px; top: 0; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; box-shadow: 0 10px 30px var(--shadow-color); width: 170px; padding: 8px 0; z-index: 1001; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+                <div class="submenu-item" onclick="changeTextColor('default')">✨ Standart</div>
+                <div class="submenu-item" onclick="changeTextColor('red')" style="color: #ef4444; font-weight: 600;">🔴 Qizil</div>
+                <div class="submenu-item" onclick="changeTextColor('green')" style="color: #22c55e; font-weight: 600;">🟢 Yashil</div>
+                <div class="submenu-item" onclick="changeTextColor('blue')" style="color: #3b82f6; font-weight: 600;">🔵 Ko'k</div>
+                <div class="submenu-item" onclick="changeTextColor('orange')" style="color: #f97316; font-weight: 600;">🟠 Olovrang</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+
+        
+        <div id="auth-buttons">
+          <button class="btn btn-secondary" onclick="openModal('login-modal')">Kirish</button>
+          <button class="btn btn-primary" onclick="openModal('register-modal')">Ro'yxatdan o'tish</button>
+        </div>
+        <div id="user-profile-badge" style="display: none; font-weight: 600; cursor: pointer;" onclick="switchView('profile')">
+          <span id="badge-username">Ism Familiya</span>
+          <button class="btn btn-secondary" onclick="logout()" style="margin-left: 10px; padding: 6px 12px; font-size: 13px;">Chiqish</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. BOSH SAHIFA (HOME) VIEW -->
+    <section id="view-home" class="view-panel active">
+      <div class="hero-section">
+        <div class="hero-text">
+          <h1>Kelajak kasblarini <span>Biz bilan</span> o'rganing va frilanser bo'ling!</h1>
+          <p>Bizning platformada eng sara asinxron va onlayn video darslarni sotib olishingiz yoki o'zingiz dars sotib o'qituvchilik qilishingiz mumkin. Shuningdek frilans loyihalarni toping yoki rezyumengizni joylang!</p>
+          <div class="hero-buttons">
+            <button class="btn btn-primary" onclick="switchView('courses')">Kurslarni ko'rish</button>
+            <button class="btn btn-secondary" onclick="switchView('freelance')">Ish izlash</button>
+          </div>
+        </div>
+        <div class="hero-image-container">
+          <div class="glass-3d-card" id="heroCard">
+            <h3 style="margin-bottom: 15px; color: var(--accent-color);">✨ Nega biz?</h3>
+            <p style="margin-bottom: 12px; line-height: 1.5;">💻 To'liq asinxron va qulay darslar.</p>
+            <p style="margin-bottom: 12px; line-height: 1.5;">🔒 Google Drive integratsiyasi va himoyalangan videolar.</p>
+            <p style="margin-bottom: 12px; line-height: 1.5;">🤝 Buyurtmachilar va mutaxassislar uchrashadigan yagona joy.</p>
+            <p style="line-height: 1.5;">🚀 AmoCRM integratsiyasi orqali tezkor qo'llab-quvvatlash.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platforma Statistikasi (Kesh yordamida tezkor yuklanadi) -->
+      <h2 style="text-align: center; margin-top: 40px; font-weight: 800;">Platformamiz raqamlarda</h2>
+      <div class="stats-grid" id="home-stats-container">
+        <div class="stats-card">
+          <h3 id="stat-users">0</h3>
+          <p>Faol Foydalanuvchilar</p>
+        </div>
+        <div class="stats-card">
+          <h3 id="stat-teachers">0</h3>
+          <p>Malakali O'qituvchilar</p>
+        </div>
+        <div class="stats-card">
+          <h3 id="stat-courses">0</h3>
+          <p>Jami Kurslar</p>
+        </div>
+        <div class="stats-card">
+          <h3 id="stat-certificates">0</h3>
+          <p>Berilgan Sertifikatlar</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. KURSLAR RO'YXATI VIEW -->
+    <section id="view-courses" class="view-panel">
+      <div class="view-header">
+        <h2>Barcha kurslarimiz</h2>
+        <div id="teacher-course-btn-container">
+          <!-- O'qituvchi uchun kurs yaratish tugmasi dinamik chiqadi -->
+        </div>
+      </div>
+      <div class="grid-layout" id="courses-grid">
+        <!-- Kurslar kartochkalari JS orqali joylanadi -->
+      </div>
+    </section>
+
+    <!-- 2.5. O'QITUVCHILAR RO'YXATI VIEW -->
+    <section id="view-teachers" class="view-panel">
+      <div class="view-header">
+        <h2>Malakali O'qituvchilarimiz va Soha Mutaxassislari</h2>
+      </div>
+      <div class="grid-layout" id="teachers-grid">
+        <!-- O'qituvchilar kartochkalari JS orqali joylanadi -->
+      </div>
+    </section>
+
+    <!-- 3. KURS TAFSILOTLARI VA VIDEO PLAYER VIEW -->
+    <section id="view-course-detail" class="view-panel">
+      <div class="view-header">
+        <button class="btn btn-secondary" onclick="switchView('courses')">← Kurslarga qaytish</button>
+        <h2 id="detail-course-title">Kurs nomi</h2>
+        <div id="buy-course-container">
+          <!-- Sotib olish tugmasi dinamik yuklanadi -->
+        </div>
+      </div>
+
+      <!-- O'qituvchi (Kurs egasi) profili va aloqa bloki -->
+      <div class="glass-panel" id="detail-teacher-profile" style="margin-bottom: 20px;">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+      
+      <div class="glass-panel" id="detail-course-info" style="margin-bottom: 20px;">
+        <!-- Kurs tavsif bo'limlari -->
+      </div>
+
+      <div class="video-player-container">
+        <!-- Chap tomonda video player -->
+        <div class="video-frame-wrapper" id="player-container">
+          <!-- Agar video qulflangan bo'lsa qulf shakli chiqadi, aks holda Drive havolasi -->
+          <div class="video-placeholder-locked">
+            <span>🔒</span>
+            <h4>Darsni ko'rish uchun kursni sotib oling yoki ochiq videolarni tanlang.</h4>
+          </div>
+        </div>
+
+        <!-- O'ng tomonda videolar ro'yxati -->
+        <div class="video-list-sidebar" id="course-videos-sidebar">
+          <!-- Videolar ro'yxati chiqadi -->
+        </div>
+      </div>
+
+      <!-- Izohlar (Kommentariyalar) bo'limi -->
+      <div class="glass-panel comments-section">
+        <h3>Izohlar (<span id="comments-count">0</span>)</h3>
+        <div class="comment-input-block" style="margin-top: 20px;">
+          <input type="text" class="form-control" id="new-comment-text" placeholder="Fikringizni qoldiring...">
+          <button class="btn btn-primary" onclick="submitComment()">Yuborish</button>
+        </div>
+        <div class="comment-list" id="video-comments-list">
+          <!-- Izohlar daraxt shaklida yuklanadi -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FREELANCE VIEW (Cloz.uz dizaynidagi Vakansiyalar va CVlar) -->
+    <section id="view-freelance" class="view-panel">
+      
+      <!-- Cloz.uz Tablari -->
+      <div class="cloz-tab-container" style="display: flex; background: var(--panel-bg); border-radius: 30px; padding: 4px; border: 1px solid var(--panel-border); margin: 0 auto 35px auto; width: fit-content; box-shadow: 0 4px 15px var(--shadow-color);">
+        <button class="cloz-tab-btn active" id="tab-candidate" onclick="switchFreelanceTab('candidate')" style="padding: 10px 24px; border: none; border-radius: 26px; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s ease;">Ish qidiruvchi (Vakansiyalar)</button>
+        <button class="cloz-tab-btn" id="tab-employer" onclick="switchFreelanceTab('employer')" style="padding: 10px 24px; border: none; border-radius: 26px; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s ease;">Ish beruvchi (Nomzodlar / CV)</button>
+      </div>
+
+      <!-- ==================== A) ISH QIDIRUVCHI (VAKANSIYALAR) ==================== -->
+      <div id="freelance-candidate-hero" style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">O'zbekiston bo'ylab mos ishni toping</h1>
+        <p style="color: var(--text-secondary); font-size: 15px; margin-bottom: 25px;">Har qanday soha. Har qanday tajriba.</p>
+        
+        <!-- Cloz.uz Qidiruv Bari -->
+        <div class="cloz-search-bar" style="display: flex; max-width: 750px; margin: 0 auto; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 40px; padding: 6px 6px 6px 18px; box-shadow: 0 10px 30px var(--shadow-color); align-items: center; gap: 12px; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);">
+          <span style="font-size: 16px;">🔍</span>
+          <input type="text" class="form-control" id="filter-vacancy-search" placeholder="Mutaxassislik yoki kalit so'z (masalan: Dasturchi)..." oninput="loadVacancies()" style="flex: 1; border: none; background: transparent; outline: none; box-shadow: none; font-size: 14px; color: var(--text-primary); height: auto; padding: 0;">
+          <span style="color: var(--panel-border); margin: 0 5px;">|</span>
+          <span style="font-size: 16px;">📍</span>
+          <select id="filter-vacancy-region" onchange="loadVacancies()" style="border: none; background: transparent; outline: none; font-size: 14px; color: var(--text-primary); cursor: pointer; padding-right: 15px; font-weight: 500;">
+            <option value="">Barcha hududlar</option>
+            <option value="Toshkent">Toshkent sh.</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Farg'ona">Farg'ona</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Masofadan">Masofadan (Remote)</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadVacancies()" style="border-radius: 30px; padding: 10px 28px; font-weight: 600; font-size: 14px; height: 38px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(251,191,36,0.2);">Qidirish</button>
+        </div>
+      </div>
+
+      <div id="freelance-candidate-body" style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 30px;">
+        <!-- Vakansiyalar ro'yxati -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary);">💼 Oxirgi ish e'lonlari (Vakansiyalar)</h3>
+            <button class="btn btn-primary" onclick="openModal('vacancy-modal')" style="font-size: 13px; padding: 8px 16px; border-radius: 20px;">+ Bepul vakansiya joylash</button>
+          </div>
+          <!-- Cloz.uz quick tags for vacancies -->
+          <div class="quick-tags-container" style="display:flex; gap:10px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="quick-tag-btn active" onclick="toggleQuickTag('vac', 'all')" id="qtag-vac-all" style="background: var(--accent-color); color:#fff; border:none; padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">Hammasi</button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('vac', 'tajribasiz')" id="qtag-vac-tajribasiz" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🌱 Tajribasiz <span class="badge-count" id="count-vac-tajribasiz" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('vac', 'ayollar')" id="qtag-vac-ayollar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">👩 Ayollar <span class="badge-count" id="count-vac-ayollar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('vac', 'erkaklar')" id="qtag-vac-erkaklar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">👨 Erkaklar <span class="badge-count" id="count-vac-erkaklar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('vac', 'talabalar')" id="qtag-vac-talabalar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🎓 Talabalar <span class="badge-count" id="count-vac-talabalar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('vac', 'smenali')" id="qtag-vac-smenali" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🔄 Smenali <span class="badge-count" id="count-vac-smenali" style="opacity: 0.8; font-weight: 700;">0</span></button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 15px;" id="vacancies-list">
+            <!-- Vakansiya kartalari keladi -->
+          </div>
+        </div>
+        
+        <!-- Filtrlar ustuni -->
+        <div>
+          <div class="glass-panel" style="height: fit-content; position: sticky; top: 100px; padding: 25px;">
+            <h4 style="margin-bottom: 15px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; color: var(--text-primary);">⚡ Tezkor filtrlar</h4>
+            <div class="form-group">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display:block; margin-bottom: 5px;">Ish haqi (Kutilayotgan)</label>
+              <input type="text" id="filter-vac-salary" class="form-control" placeholder="Masalan: 5,000,000" oninput="loadVacancies()">
+            </div>
+            <div class="form-group" style="margin-top: 15px;">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display:block; margin-bottom: 5px;">Mijoz/Kompaniya nomi</label>
+              <input type="text" id="filter-vac-client" class="form-control" placeholder="Masalan: Artel" oninput="loadVacancies()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== B) ISH BERUVCHI (NOMZODLAR / CV) ==================== -->
+      <div id="freelance-employer-hero" style="text-align: center; margin-bottom: 40px; display: none;">
+        <h1 style="font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Ko'proq mos nomzodlar. Kamroq ortiqcha suhbatlar.</h1>
+        <p style="color: var(--text-secondary); font-size: 15px; margin-bottom: 25px;">Vakansiyangizni internetdagi millionlab auditoriyaga ko'rsating. Kerakli nomzodlar bilan bog'laning.</p>
+        
+        <div style="display: flex; justify-content: center; gap: 15px;">
+          <button class="btn btn-primary" onclick="openModal('cv-modal')" style="border-radius: 30px; padding: 12px 30px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 15px rgba(251,191,36,0.2);">+ Bepul rezyume (CV) joylash</button>
+        </div>
+      </div>
+
+      <div id="freelance-employer-body" style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 30px; display: none;">
+        <!-- CV ro'yxati -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--text-primary);">📄 Freelancerlar va Nomzodlar (CV)</h3>
+            <button class="btn btn-primary" onclick="openModal('cv-modal')" style="font-size: 13px; padding: 8px 16px; border-radius: 20px;">+ Rezyume yaratish</button>
+          </div>
+          <!-- Cloz.uz quick tags for CVs -->
+          <div class="quick-tags-container" style="display:flex; gap:10px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="quick-tag-btn active" onclick="toggleQuickTag('cv', 'all')" id="qtag-cv-all" style="background: var(--accent-color); color:#fff; border:none; padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">Hammasi</button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('cv', 'tajribasiz')" id="qtag-cv-tajribasiz" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🌱 Tajribasiz <span class="badge-count" id="count-cv-tajribasiz" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('cv', 'ayollar')" id="qtag-cv-ayollar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">👩 Ayollar <span class="badge-count" id="count-cv-ayollar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('cv', 'erkaklar')" id="qtag-cv-erkaklar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">👨 Erkaklar <span class="badge-count" id="count-cv-erkaklar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('cv', 'talabalar')" id="qtag-cv-talabalar" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🎓 Talabalar <span class="badge-count" id="count-cv-talabalar" style="opacity: 0.8; font-weight: 700;">0</span></button>
+            <button class="quick-tag-btn" onclick="toggleQuickTag('cv', 'smenali')" id="qtag-cv-smenali" style="background: var(--panel-bg); border: 1px solid var(--panel-border); color:var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size:12px; font-weight:600; cursor:pointer; transition: all 0.2s;">🔄 Smenali <span class="badge-count" id="count-cv-smenali" style="opacity: 0.8; font-weight: 700;">0</span></button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 15px;" id="cvs-list">
+            <!-- CV kartalari keladi -->
+          </div>
+        </div>
+        
+        <!-- Nomzodlar filtri -->
+        <div>
+          <div class="glass-panel" style="height: fit-content; position: sticky; top: 100px; padding: 25px;">
+            <h4 style="margin-bottom: 15px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; color: var(--text-primary);">⚡ Nomzodlarni saralash</h4>
+            <div class="form-group">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display:block; margin-bottom: 5px;">Soha / Mutaxassislik</label>
+              <input type="text" id="filter-cv-specialty" class="form-control" placeholder="Masalan: Python" oninput="loadCVs()">
+            </div>
+            <div class="form-group" style="margin-top: 15px;">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); display:block; margin-bottom: 5px;">Tajriba muddati</label>
+              <select class="form-control" id="filter-cv-experience" onchange="loadCVs()">
+                <option value="">Barchasi</option>
+                <option value="Tajriba yo'q">Tajriba yo'q</option>
+                <option value="6 oy">6 oy</option>
+                <option value="1 yil">1 yil</option>
+                <option value="2 yil">2 yil</option>
+                <option value="3 yil">3 yil</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- 5. SHAXSIY PROFIL VIEW -->
+    <section id="view-profile" class="view-panel">
+      <h2>Shaxsiy kabinet</h2>
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 20px;">
+        
+        <!-- Chap tomonda profil ma'lumotlari -->
+        <div class="glass-panel">
+          <h3 id="profile-name">Foydalanuvchi</h3>
+          <p id="profile-roles" style="color: var(--accent-color); font-weight: 600; font-size: 14px; margin-top: 5px;"></p>
+          <p id="profile-phone" style="margin-top: 15px;"></p>
+          <p id="profile-email"></p>
+          <p id="profile-created" style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;"></p>
+
+          <!-- Profil tahrirlash formasi -->
+          <div style="margin-top: 25px; border-top: 1px solid var(--panel-border); padding-top: 20px;">
+            <h4>Profilni tahrirlash</h4>
+            <div class="form-group" style="margin-top: 15px;">
+              <label>Yangi ism-sharif</label>
+              <input type="text" class="form-control" id="edit-profile-name">
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label>Yangi foydalanuvchi nomi (Login)</label>
+              <input type="text" class="form-control" id="edit-profile-username">
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label>Yangi telefon raqami</label>
+              <input type="text" class="form-control" id="edit-profile-phone">
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label>Yangi elektron pochta</label>
+              <input type="email" class="form-control" id="edit-profile-email">
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label>Yangi parol (o'zgartirish uchun)</label>
+              <input type="password" class="form-control" id="edit-profile-password" placeholder="Parolni o'zgartirish uchun yozing">
+            </div>
+            <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="updateProfile()">Saqlash</button>
+          </div>
+
+          <!-- Rol oshirish tugmalari -->
+          <div style="margin-top: 25px; border-top: 1px solid var(--panel-border); padding-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-secondary" id="btn-upgrade-teacher" onclick="openModal('upgrade-teacher-modal')">👨‍🏫 Kurs sotish (O'qituvchi bo'lish)</button>
+            <button class="btn btn-secondary" id="btn-upgrade-freelancer" onclick="upgradeToFreelancer()">💼 Freelancer bo'lish</button>
+          </div>
+        </div>
+
+        <!-- O'ng tomonda kurslar ro'yxatlari -->
+        <div>
+          <!-- Sotib olingan kurslar -->
+          <div class="glass-panel">
+            <h3 style="margin-bottom: 15px;">🔑 Sotib olgan kurslarim</h3>
+            <div class="grid-layout" id="my-purchased-courses-grid">
+              <!-- Sotib olingan kurslar chiqadi -->
+            </div>
+          </div>
+
+          <!-- O'qituvchi bo'lsa - yaratgan kurslari -->
+          <div class="glass-panel" id="my-created-courses-block" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <h3>🎓 Yaratgan kurslarim (O'qituvchilik)</h3>
+              <button class="btn btn-primary" onclick="openModal('add-course-modal')">Yangi kurs yaratish</button>
+            </div>
+            <div class="grid-layout" id="my-created-courses-grid">
+              <!-- Yaratgan kurslar chiqadi -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. SUPERADMIN DASHBOARD VIEW -->
+    <section id="view-admin" class="view-panel">
+      <h2>SuperAdmin Boshqaruv Paneli</h2>
+      
+      <!-- Admin Statistika kartalari -->
+      <div class="stats-grid" id="admin-stats-container" style="margin-bottom: 30px;">
+        <!-- JS orqali dinamik to'ladi -->
+      </div>
+
+      <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+        <button class="btn btn-secondary" onclick="forceClearCache()">Keshni majburiy tozalash</button>
+        <button class="btn btn-primary" onclick="authorizeAmoCRM()">AmoCRM-ni bog'lash (OAuth)</button>
+      </div>
+
+      <!-- Sotuvlar tarixi -->
+      <div class="glass-panel">
+        <h3>📊 Kurs xaridlari (Sotuvlar) tarixi</h3>
+        <div class="table-responsive">
+          <table class="glass-table">
+            <thead>
+              <tr>
+                <th>Xarid ID</th>
+                <th>Foydalanuvchi</th>
+                <th>Telefon</th>
+                <th>Kurs nomi</th>
+                <th>Narxi</th>
+                <th>Xarid sanasi</th>
+                <th>To'lov holati</th>
+              </tr>
+            </thead>
+            <tbody id="admin-sales-table-body">
+              <!-- Sotuvlar tarixi chiqadi -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Foydalanuvchilar ro'yxati va CRUD boshqaruv -->
+      <div class="glass-panel" style="margin-top: 30px;">
+        <h3>👥 Foydalanuvchilar boshqaruvi</h3>
+        <div class="table-responsive">
+          <table class="glass-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ism-familiya</th>
+                <th>Telefon</th>
+                <th>Email</th>
+                <th>Rollar</th>
+                <th>Holat</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body">
+              <!-- Foydalanuvchilar jadvali chiqadi -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER BO'LIMI ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      
+      <!-- 1-Kolonka: Logo va Tavsif -->
+      <div class="footer-col">
+        <a href="#" class="logo" onclick="switchView('home')" style="font-size: 24px; font-weight: 800; display: inline-block; margin-bottom: 15px; text-decoration: none;">
+          <span>Edu</span>Free
+        </a>
+        <p style="font-size: 13px; line-height: 1.6; margin-bottom: 20px;">
+          EduFree - Kelajak kasblarini asinxron darslar orqali o'rganish hamda o'z loyihalaringiz uchun frilanser mutaxassislar topish uchun eng qulay va zamonaviy o'zbek tilidagi platforma.
+        </p>
+        <!-- Ijtimoiy tarmoqlar -->
+        <div class="social-links" style="display: flex; gap: 12px; margin-bottom: 20px;">
+          <a href="#" class="social-icon" title="Facebook">
+            <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24"><path d="M9 8H7v3h2v9h4v-9h3.6l.4-3H13V6c0-.5.5-1 1-1h2V1h-3c-3 0-5 2-5 5v2z"/></svg>
+          </a>
+          <a href="#" class="social-icon" title="Telegram">
+            <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.3 7.6l-1.5 7.1c-.1.5-.4.6-.9.3l-2.4-1.8-1.2 1.1c-.1.1-.3.2-.4.2l.2-2.5 4.6-4.1c.2-.2-.0-.3-.3-.1L7.2 12.5l-2.4-.7c-.5-.2-.5-.5.1-.7l9.4-3.6c.4-.2.8.1.6.8z"/></svg>
+          </a>
+          <a href="#" class="social-icon" title="Instagram">
+            <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24"><path d="M12 2.1c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.5.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .5 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.5 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.5-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.5-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-.1.4-.2.4-1-.5-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.5-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.5 1.3-.1 1.7-.1 4.9-.1M12 0C8.7 0 8.3 0 7 0.1 5.7.2 4.8.4 4.1.7c-.8.3-1.4.7-2 1.3-.6.6-1 1.2-1.3 2C.4 4.8.2 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.3 2.2.6 2.9.3.8.7 1.4 1.3 2 .6.6 1.2 1 2 1.3.7.3 1.6.5 2.9.6 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.2-.3 2.9-.6.8-.3 1.4-.7 2-1.3.6-.6 1-1.2 1.3-2 .3-.7.5-1.6.6-2.9.1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.3-2.2-.6-2.9-.3-.8-.7-1.4-1.3-2-.6-.6-1.2-1-2-1.3-.7-.3-1.6-.5-2.9-.6C15.7 0 15.3 0 12 0zm0 5.8c-3.4 0-6.2 2.8-6.2 6.2s2.8 6.2 6.2 6.2 6.2-2.8 6.2-6.2-2.8-6.2-6.2-6.2zm0 10.2c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm6.4-11.4c-.8 0-1.4.6-1.4 1.4s.6 1.4 1.4 1.4 1.4-.6 1.4-1.4-.6-1.4-1.4-1.4z"/></svg>
+          </a>
+        </div>
+        <p style="font-size: 11px; opacity: 0.7;">
+          Copyright &copy; 2026 EduFree Pages.<br>Barcha huquqlar himoyalangan.
+        </p>
+      </div>
+
+      <!-- 2-Kolonka: Manzil -->
+      <div class="footer-col">
+        <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 15px; color: var(--text-primary);">Manzilimiz</h4>
+        <div style="width: 50px; height: 2px; background: var(--accent-color); margin-bottom: 15px;"></div>
+        <ul class="footer-links" style="font-size: 13px; line-height: 1.8; list-style: none; padding: 0;">
+          <li>100011, O'zbekiston, Toshkent sh., Yunusobod tumani, Amir Temur shoh ko'chasi, 12-bino (EduFree Hub)</li>
+          <li style="margin-top: 10px;"><strong>Ish vaqti:</strong> Dushanba - Juma, 9:00 - 18:00</li>
+          <li style="margin-top: 10px;"><strong>Tel:</strong> +998 (71) 200-00-11</li>
+          <li><strong>Telegram:</strong> @edufree_admin</li>
+          <li><strong>E-mail:</strong> info@edufree.uz</li>
+        </ul>
+      </div>
+
+      <!-- 3-Kolonka: Talabalar uchun -->
+      <div class="footer-col">
+        <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 15px; color: var(--text-primary);">Foydalanuvchilar uchun</h4>
+        <div style="width: 50px; height: 2px; background: var(--accent-color); margin-bottom: 15px;"></div>
+        <ul class="footer-links" style="list-style: none; padding: 0; font-size: 13px; line-height: 1.8;">
+          <li><a href="#" onclick="switchView('home')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Bosh sahifa</a></li>
+          <li><a href="#" onclick="switchView('courses')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Kurslar ro'yxati</a></li>
+          <li><a href="#" onclick="switchView('freelance')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Freelance vakansiyalar</a></li>
+          <li><a href="#" onclick="switchView('profile')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Mening sahifam</a></li>
+          <li><a href="#" onclick="openModal('cv-modal')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Rezyume (CV) joylash</a></li>
+          <li><a href="#" onclick="openModal('vacancy-modal')" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Ish e'lonini joylash</a></li>
+        </ul>
+      </div>
+
+      <!-- 4-Kolonka: Qo'shimcha ma'lumotlar -->
+      <div class="footer-col">
+        <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 15px; color: var(--text-primary);">Ma'lumotlar</h4>
+        <div style="width: 50px; height: 2px; background: var(--accent-color); margin-bottom: 15px;"></div>
+        <ul class="footer-links" style="list-style: none; padding: 0; font-size: 13px; line-height: 1.8;">
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Tizim qoidalari</a></li>
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Savol va javoblar</a></li>
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Bizning loyihalarimiz</a></li>
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Foydalanish shartnomasi</a></li>
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Maxfiylik siyosati</a></li>
+          <li><a href="#" style="color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">Aloqa (Kontaktlar)</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Pastki qism (Disclaimer va Hisoblagichlar) -->
+    <div class="container footer-bottom" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--panel-border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
+      <div style="flex: 1; min-width: 300px; font-size: 12px; opacity: 0.8; line-height: 1.6;">
+        Saytdagi materiallardan to'liq yoki qisman foydalanilganda ma'lumot uchun faol giperhavola (hyperlink) 
+        <a href="#" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">www.edufree.uz</a> da - <strong>MAJBURIY</strong>. 
+        Bosma nashrlarga nusxa ko'chirish faqat "EduFree" kompaniyasining yozma ruxsati bilan amalga oshiriladi.
+      </div>
+      
+      <!-- Hisoblagichlar (Mock Visitor Badges like the screenshot) -->
+      <div class="footer-badges" style="display: flex; gap: 10px; align-items: center;">
+        <div class="mock-badge" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-family: monospace; display: flex; align-items: center; gap: 5px;">
+          <span>📊</span> <span>3406 / 12</span>
+        </div>
+        <div class="mock-badge" style="background: #1e293b; color: #10b981; border: 1px solid #334155; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-family: monospace; display: flex; align-items: center; gap: 5px;">
+          <span>👥 ONLINE:</span> <span style="font-weight: bold;">61</span>
+        </div>
+        <div class="mock-badge" style="background: #1e293b; color: #fbbf24; border: 1px solid #334155; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-family: monospace; display: flex; align-items: center; gap: 5px;">
+          <span>🎯 TOP:</span> <span style="font-weight: bold;">12</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Yuqoriga o'tish tugmasi -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="scroll-to-top" style="position: fixed; bottom: 30px; right: 30px; width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--panel-border); background: var(--panel-bg); color: var(--text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.25); font-size: 18px; font-weight: bold; transition: all 0.3s ease; z-index: 99;" title="Yuqoriga chiqish">
+      ▲
+    </button>
+  </footer>
+
+  <!-- ==================== MODALLAR BO'LIMI ==================== -->
+
+
+  <!-- 1. TIZIMGA KIRISH (LOGIN) MODALI -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal('login-modal')">&times;</button>
+      <h3>Tizimga kirish</h3>
+      <div style="margin-top: 20px;">
+        <div class="form-group">
+          <label>Foydalanuvchi nomi (username)</label>
+          <input type="text" class="form-control" id="login-username" placeholder="ali_valiyev">
+        </div>
+        <div class="form-group">
+          <label>Parolingiz</label>
+          <input type="password" class="form-control" id="login-password" placeholder="******">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitLogin()">Tizimga kirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. RO'YXATDAN O'TISH MODALI -->
+  <div class="modal-overlay" id="register-modal">
+    <div class="modal-content" id="register-modal-content">
+      <button class="close-modal" onclick="closeModal('register-modal')">&times;</button>
+      <h3>Yangi hisob yaratish</h3>
+      <div style="margin-top: 20px;">
+        <div class="form-group">
+          <label>Ism-familiyangiz</label>
+          <input type="text" class="form-control" id="reg-name" placeholder="Ali Valiyev">
+        </div>
+        <div class="form-group">
+          <label>Telefon raqamingiz (Ixtiyoriy)</label>
+          <input type="text" class="form-control" id="reg-phone" placeholder="+998901234567">
+        </div>
+        <div class="form-group">
+          <label>Email manzilingiz (Ixtiyoriy)</label>
+          <input type="email" class="form-control" id="reg-email" placeholder="example@mail.com">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitRegister()">Ro'yxatdan o'tish</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 3. O'QITUVCHILIK PROFILINI YARATISH MODALI -->
+  <div class="modal-overlay" id="upgrade-teacher-modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="close-modal" onclick="closeModal('upgrade-teacher-modal')">&times;</button>
+      <h3>O'qituvchilik profili formasi</h3>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-top: 5px;">Ushbu ma'lumotlarni to'ldirgandan so'ng, sizga kurs sotish huquqi (teacher roli) beriladi.</p>
+      <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div class="form-group">
+          <label>Yoshingiz</label>
+          <input type="number" class="form-control" id="upgrade-age" placeholder="25">
+        </div>
+        <div class="form-group">
+          <label>Mutaxassisligingiz</label>
+          <input type="text" class="form-control" id="upgrade-specialty" placeholder="Python Senior Developer">
+        </div>
+        <div class="form-group">
+          <label>Ish tajribangiz (yil)</label>
+          <input type="number" class="form-control" id="upgrade-exp" placeholder="4">
+        </div>
+        <div class="form-group">
+          <label>Aloqa telefoni</label>
+          <input type="text" class="form-control" id="upgrade-phone" placeholder="+998901234567">
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Telegram foydalanuvchi nomi (@ bilan)</label>
+          <input type="text" class="form-control" id="upgrade-tg" placeholder="@username">
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Manzilingiz</label>
+          <input type="text" class="form-control" id="upgrade-address" placeholder="Toshkent sh., Yunusobod tumani">
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>O'zingiz haqingizda (Bio)</label>
+          <textarea class="form-control" id="upgrade-bio" placeholder="Tajribalar, ko'nikmalar va boshqalar..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitUpgradeTeacher()">O'qituvchilikka o'tish</button>
+    </div>
+  </div>
+
+  <!-- 4. FREELANCER CV MODALI -->
+  <div class="modal-overlay" id="cv-modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="close-modal" onclick="closeModal('cv-modal')">&times;</button>
+      <h3>Rezyume (CV) to'ldirish formasi</h3>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-top: 5px;">CV to'ldirilganda, profilingizga avtomatik ravishda 'freelancer' roli qo'shiladi.</p>
+      <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div class="form-group">
+          <label>Ism-familiyangiz</label>
+          <input type="text" class="form-control" id="cv-name" placeholder="Ali Valiyev">
+        </div>
+        <div class="form-group">
+          <label>Yoshingiz</label>
+          <input type="number" class="form-control" id="cv-age" placeholder="22">
+        </div>
+        <div class="form-group">
+          <label>Telefon raqamingiz</label>
+          <input type="text" class="form-control" id="cv-phone" placeholder="+998901234567">
+        </div>
+        <div class="form-group">
+          <label>Telegram manzilingiz</label>
+          <input type="text" class="form-control" id="cv-tg" placeholder="@username">
+        </div>
+        <div class="form-group">
+          <label>Mutaxassisligingiz (Soha)</label>
+          <input type="text" class="form-control" id="cv-specialty" placeholder="Python Developer">
+        </div>
+        <div class="form-group">
+          <label>Kutilayotgan maosh (oylik)</label>
+          <input type="text" class="form-control" id="cv-salary" placeholder="$500 yoki kelishamiz">
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Ish tajribangiz muddati</label>
+          <select class="form-control" id="cv-exp-select">
+            <option value="Tajriba yo'q">Tajriba yo'q</option>
+            <option value="6 oy">6 oy</option>
+            <option value="1 yil">1 yil</option>
+            <option value="2 yil">2 yil</option>
+            <option value="3 yil">3 yil</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Jinsingiz va Bandlik turi</label>
+          <div style="display: flex; gap: 15px; align-items: center; margin-top: 5px;">
+            <select class="form-control" id="cv-gender" style="flex:1; max-width: 150px;">
+              <option value="Ayol">Ayol</option>
+              <option value="Erkak">Erkak</option>
+            </select>
+            <label style="display:flex; align-items:center; gap:5px; font-size:13px; cursor:pointer; color:var(--text-primary);">
+              <input type="checkbox" id="cv-tag-student"> Talabaman
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; font-size:13px; cursor:pointer; color:var(--text-primary);">
+              <input type="checkbox" id="cv-tag-shift"> Smenali ish
+            </label>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Oldingi ish joylaringiz / Portfolio tavsifi</label>
+          <textarea class="form-control" id="cv-prev-work" placeholder="Portfoliolar, loyihalar va ishlagan kompaniyalaringiz..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitCV()">Rezyumeni saqlash</button>
+    </div>
+  </div>
+
+  <!-- 5. ISH BERUVCHI VAKANSIYA YARATISH MODALI -->
+  <div class="modal-overlay" id="vacancy-modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal('vacancy-modal')">&times;</button>
+      <h3>Yangi vakansiya (ish e'loni) yaratish</h3>
+      <div style="margin-top: 20px;">
+        <div class="form-group">
+          <label>Mijoz ismi (Buyurtmachi)</label>
+          <input type="text" class="form-control" id="vac-client" placeholder="Ismingiz (ixtiyoriy)">
+        </div>
+        <div class="form-group">
+          <label>Telefon raqam</label>
+          <input type="text" class="form-control" id="vac-phone" placeholder="+998901234567">
+        </div>
+        <div class="form-group">
+          <label>Telegram foydalanuvchi nomi</label>
+          <input type="text" class="form-control" id="vac-tg" placeholder="@username">
+        </div>
+        <div class="form-group">
+          <label>Loyihaning batafsil tavsifi va talablar</label>
+          <textarea class="form-control" id="vac-desc" placeholder="Ish haqida, vazifalar va talablar haqida batafsil yozing..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Ish haqi (Narxi)</label>
+          <input type="text" class="form-control" id="vac-price" placeholder="Masalan: 5,000,000 so'm yoki kelishamiz">
+        </div>
+        <div class="form-group">
+          <label>Ish shakli va kim uchun (Jins / Bandlik)</label>
+          <div style="display: flex; gap: 12px; align-items: center; margin-top: 5px; flex-wrap: wrap;">
+            <select class="form-control" id="vac-format" style="flex:1; min-width:90px; max-width: 110px;">
+              <option value="Online">Online</option>
+              <option value="Office">Office</option>
+            </select>
+            <select class="form-control" id="vac-gender" style="flex:1; min-width:110px; max-width: 130px;">
+              <option value="Farqi yo'q">Farqi yo'q</option>
+              <option value="Ayollar uchun">Ayollar uchun</option>
+              <option value="Erkaklar uchun">Erkaklar uchun</option>
+            </select>
+            <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:var(--text-primary);">
+              <input type="checkbox" id="vac-tag-no-exp"> Tajribasiz
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:var(--text-primary);">
+              <input type="checkbox" id="vac-tag-student"> Talabalar
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; color:var(--text-primary);">
+              <input type="checkbox" id="vac-tag-shift"> Smenali
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitVacancy()">E'lonni joylash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. KURS YARATISH MODALI -->
+  <div class="modal-overlay" id="add-course-modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal('add-course-modal')">&times;</button>
+      <h3>Yangi kurs yaratish</h3>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-top: 5px;">Diqqat! Kurs yaratilganidan so'ng kamida 3 ta pullik va 2 ta ochiq video yuklab faollashtirishingiz mumkin.</p>
+      <div style="margin-top: 20px;">
+        <div class="form-group">
+          <label>Kurs nomi (Mavzu)</label>
+          <input type="text" class="form-control" id="course-title" placeholder="FastAPI Asinxron Dasturlash">
+        </div>
+        <div class="form-group">
+          <label>Kurs narxi (UZS)</label>
+          <input type="number" class="form-control" id="course-price" placeholder="Narxi (bepul bo'lsa 0)">
+        </div>
+        <div class="form-group">
+          <label>Kurs haqida qisqacha tavsif (Mundarija/Izohlar)</label>
+          <textarea class="form-control" id="course-desc-text" placeholder="Kurs kimlar uchun, nimalar o'rgatiladi, qisqacha yozing..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitCreateCourse()">Kursni yaratish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. VIDEO QO'SHISH MODALI -->
+  <div class="modal-overlay" id="add-video-modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal('add-video-modal')">&times;</button>
+      <h3>Kursga video dars qo'shish</h3>
+      <div style="margin-top: 20px;">
+        <input type="hidden" id="add-video-course-id">
+        <div class="form-group">
+          <label>Dars sarlavhasi</label>
+          <input type="text" class="form-control" id="video-title" placeholder="1-dars. Kirish va O'rnatish">
+        </div>
+        <div class="form-group">
+          <label>Kiritish turi</label>
+          <select class="form-control" id="video-input-type" onchange="toggleVideoInputType(this.value)">
+            <option value="link">Havola (Link) orqali kiritish</option>
+            <option value="file">Video faylni Google Drive-ga yuklash</option>
+          </select>
+        </div>
+        <div class="form-group" id="video-link-group">
+          <label>Google Drive videosi havolasi (Link)</label>
+          <input type="text" class="form-control" id="video-drive-link" placeholder="https://drive.google.com/file/d/...">
+        </div>
+        <div class="form-group" id="video-file-group" style="display: none;">
+          <label>Video faylni tanlang (.mp4, .mov, .avi)</label>
+          <input type="file" class="form-control" id="video-file-input" accept="video/*" style="padding-top: 5px; height: auto;">
+        </div>
+
+        <div class="form-group">
+          <label>Tartib raqami</label>
+          <input type="number" class="form-control" id="video-order" value="1">
+        </div>
+        <div class="form-group">
+          <label>Video turi (Qulflanganmi?)</label>
+          <select class="form-control" id="video-locked">
+            <option value="true">Qulflangan (Faqat xaridorlar ko'ra oladi)</option>
+            <option value="false">Ochiq / Bepul (Barcha ko'ra oladi)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitAddVideo()">Videoni qo'shish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. VAKANSIYA BATAFSIL MODALI (CLOZ.UZ USLUBIDA) -->
+  <div class="modal-overlay" id="vacancy-details-modal">
+    <div class="modal-content" style="max-width: 1100px; width: 95%; padding: 30px; border-radius: 24px; max-height: 90vh; overflow-y: auto;">
+      <button class="close-modal" onclick="closeModal('vacancy-details-modal')">&times;</button>
+      
+      <!-- Modal Body Wrapper -->
+      <div id="vac-details-content" style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 30px; margin-top: 10px; text-align: left;">
+        <!-- Left Side: Main Details -->
+        <div>
+          <!-- Back & Breadcrumb -->
+          <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+            <span style="cursor:pointer; color: var(--accent-color); font-weight:600;" onclick="closeModal('vacancy-details-modal')">⬅ Orqaga</span>
+            <span>/</span>
+            <span>Cloz > IT, dasturlash > <span id="det-title-crumb">...</span></span>
+          </div>
+
+          <!-- Main Info Block -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 5px;" id="det-date">Kecha 21:05</div>
+              <h2 style="font-size: 28px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;" id="det-title">Senior Frontend Developer (Next.js)</h2>
+              <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 15px;" id="det-location">📍 Toshkent (Online)</div>
+              <h3 style="font-size: 20px; font-weight: 700; color: var(--accent-color); margin-bottom: 20px;" id="det-price">Maosh: Kelishiladi</h3>
+            </div>
+            
+            <!-- Salary chart block -->
+            <div style="background: var(--panel-bg); border: 1px solid var(--panel-border); padding: 15px; border-radius: 16px; min-width: 250px; text-align: center;">
+              <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; margin-bottom: 10px;">Bu rol uchun odatdagi maosh</div>
+              <div style="display: flex; justify-content: space-around; align-items: flex-end; height: 80px; margin-bottom: 10px;">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                  <div style="width: 20px; height: 30px; background: #94a3b8; border-radius: 4px;"></div>
+                  <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">3.5M</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                  <div style="width: 20px; height: 70px; background: var(--accent-color); border-radius: 4px; box-shadow: 0 4px 10px rgba(251,191,36,0.3);"></div>
+                  <span style="font-size: 10px; color: var(--text-primary); font-weight: 700; margin-top: 4px;">12M</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                  <div style="width: 20px; height: 45px; background: #34d399; border-radius: 4px;"></div>
+                  <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">66M+</span>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-secondary); padding: 0 10px;">
+                <span>minimum</span>
+                <span>o'rtacha</span>
+                <span>maksimum</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadata List -->
+          <div style="background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 20px; margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 14px;">
+            <div>🔍 <strong>Manba:</strong> <span id="det-client">...</span></div>
+            <div>💼 <strong>Format:</strong> Shartnoma</div>
+            <div>📅 <strong>Ish tartibi:</strong> <span id="det-format">Online</span></div>
+            <div>👩‍💻 <strong>Jins:</strong> <span id="det-gender">Farqi yo'q</span></div>
+          </div>
+
+          <!-- Description Section -->
+          <h3 style="margin-top: 30px; font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px; color: var(--text-primary);">Ish tafsilotlari</h3>
+          <p id="det-description-text" style="font-size: 14px; line-height: 1.7; color: var(--text-secondary); margin-top: 15px; white-space: pre-wrap;"></p>
+
+          <!-- Warning Block -->
+          <div style="background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.15); border-radius: 16px; padding: 20px; margin-top: 35px; display: flex; gap: 15px; align-items: flex-start;">
+            <span style="font-size: 20px;">⚠️</span>
+            <div>
+              <h4 style="font-size: 14px; font-weight: 700; color: var(--danger-color); margin-bottom: 4px;">Ogoh bo'ling</h4>
+              <p style="font-size: 12px; line-height: 1.6; color: var(--text-secondary);">Agar sizdan SMS kodlarini yuborish, biror narsa o'rnatish, pul o'tkazish yoki pulga aloqador boshqa shubhali ishlar so'ralsa, aslo rozi bo'lmang — bular firgablik belgilari. Biz ish beruvchilar haqidagi ma'lumotlarni tekshirishga harakat qilamiz, ammo ularning to'g'riligi uchun javobgar emasmiz.</p>
+            </div>
+          </div>
+
+          <!-- Similar Vacancies Section -->
+          <h3 style="margin-top: 40px; font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">O'xshash vakansiyalar</h3>
+          <div id="det-similar-vacancies" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+            <!-- Similar items dynamically generated -->
+          </div>
+        </div>
+
+        <!-- Right Side: Action Panel -->
+        <div style="position: sticky; top: 10px; height: fit-content; display: flex; flex-direction: column; gap: 20px;">
+          <!-- Apply/Contact Button -->
+          <button class="btn btn-primary" id="det-contact-btn" style="width: 100%; border-radius: 15px; padding: 15px; font-weight: 700; font-size: 15px; background: #e11d48; color: #fff; border: none; box-shadow: 0 4px 15px rgba(225,29,72,0.3); cursor: pointer;" onclick="">
+            📞 Ish beruvchi bilan bog'lanish
+          </button>
+          
+          <button class="btn" style="width: 100%; border-radius: 15px; padding: 14px; font-weight: 600; font-size: 14px; background: var(--panel-bg); color: var(--text-primary); border: 1px solid var(--panel-border); cursor: pointer;" onclick="showToast('Anketa muvaffaqiyatli topshirildi!')">
+            📝 Cloz.uz orqali anketa qoldirish
+          </button>
+          
+          <!-- Subscription card -->
+          <div style="background: var(--panel-bg); border: 1px solid var(--panel-border); padding: 20px; border-radius: 16px; text-align: left; box-shadow: 0 4px 20px var(--shadow-color);">
+            <button class="btn btn-primary" style="width: 100%; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700; background: #0284c7; color: #fff; border: none; box-shadow: 0 4px 15px rgba(2,132,199,0.3); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;" onclick="showToast('Obuna bo\'lindi!')">
+              🔔 Obuna bo'lish
+            </button>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 12px; line-height: 1.5;">
+              Shunga o'xshash va undan ham yaxshi ish o'rinlari paydo bo'lishi bilanoq Telegram Bot orqali yuboramiz.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST XABARNOMALARI -->
+  <div class="toast-msg" id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

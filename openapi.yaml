@@ -1,0 +1,1855 @@
+openapi: "3.0.0"
+info:
+  title: "Online Kurs Platformasi API"
+  description: "Online Kurs Sotish va Freelance Platformasi API (O'zbek tilidagi hujjatlashtirish)"
+  version: "1.0.0"
+paths:
+  /api/auth/register:
+    post:
+      tags:
+        - "Autentifikatsiya va Avtorizatsiya"
+      summary: "Foydalanuvchi bo'lib ro'yxatdan o'tish"
+      description: |
+        Yangi foydalanuvchini ro'yxatdan o'tkazish.
+        Tizim har doim avtomatik ravishda takrorlanmaydigan username va parol yaratib beradi.
+      operationId: "register_api_auth_register_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreate"
+        required: true
+      responses:
+        201:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRegisterResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/auth/login:
+    post:
+      tags:
+        - "Autentifikatsiya va Avtorizatsiya"
+      summary: "Tizimga kirish (Token olish)"
+      description: |
+        Foydalanuvchi username va paroli orqali tizimga kiradi.
+        FastAPI OAuth2 spetsifikatsiyasiga ko'ra form_data.username foydalanuvchining username sifatida ishlatiladi.
+      operationId: "login_api_auth_login_post"
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/Body_login_api_auth_login_post"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/auth/refresh:
+    post:
+      tags:
+        - "Autentifikatsiya va Avtorizatsiya"
+      summary: "Access tokenni yangilash (Refresh token orqali)"
+      description: "Refresh token yordamida yangi access token olish."
+      operationId: "refresh_token_api_auth_refresh_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRefreshRequest"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/auth/register-admin:
+    post:
+      tags:
+        - "Autentifikatsiya va Avtorizatsiya"
+      summary: "SuperAdmin ro'yxatdan o'tishi (Maxsus)"
+      description: |
+        Tizim uchun yangi SuperAdmin ro'yxatdan o'tkazish.
+        Buning uchun maxsus 'secret_key' talab etiladi.
+      operationId: "register_admin_api_auth_register_admin_post"
+      parameters:
+        - name: "secret_key"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+            title: "Secret Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreate"
+      responses:
+        201:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/users/me:
+    get:
+      tags:
+        - "Foydalanuvchilar va Profillar"
+      summary: "Hozirgi foydalanuvchi ma'lumotlarini olish"
+      description: "Tizimga kirgan foydalanuvchining shaxsiy ma'lumotlarini va profillarini yuklaydi."
+      operationId: "get_me_api_users_me_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security:
+        - OAuth2PasswordBearer: []
+    put:
+      tags:
+        - "Foydalanuvchilar va Profillar"
+      summary: "Foydalanuvchi ma'lumotlarini tahrirlash"
+      description: "Ism-familiya, username, email, telefon raqami yoki parolni tahrirlash."
+      operationId: "update_me_api_users_me_put"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserUpdateResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/users/me/upgrade-teacher:
+    post:
+      tags:
+        - "Foydalanuvchilar va Profillar"
+      summary: "Foydalanuvchini O'qituvchi darajasiga oshirish"
+      description: |
+        Foydalanuvchi profilini to'ldirib, o'ziga 'teacher' (o'qituvchi) rolini qo'shadi.
+        Tizimda kurs yaratish uchun ushbu amal majburiy.
+      operationId: "upgrade_to_teacher_api_users_me_upgrade_teacher_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeacherProfileCreate"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherProfileResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/users/me/upgrade-freelancer:
+    post:
+      tags:
+        - "Foydalanuvchilar va Profillar"
+      summary: "Foydalanuvchiga Freelancer rolini berish"
+      description: |
+        Foydalanuvchiga qo'shimcha ravishda 'freelancer' rolini beradi.
+        Bu rol orqali keyinchalik o'z CV e'lonini joylashtirishi mumkin.
+      operationId: "upgrade_to_freelancer_api_users_me_upgrade_freelancer_post"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/courses:
+    get:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Barcha faol kurslarni ko'rish"
+      description: |
+        Tizimdagi barcha faol (status=True) kurslarni ro'yxatini qaytaradi.
+        Agar my_only=True bo'lsa va foydalanuvchi o'qituvchi bo'lsa, uning barcha (faol va nofaol) kurslarini qaytaradi.
+      operationId: "get_courses_api_courses_get"
+      parameters:
+        - name: "my_only"
+          in: "query"
+          required: false
+          schema:
+            type: "boolean"
+            default: false
+            title: "My Only"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/CourseResponse"
+                title: "Response Get Courses Api Courses Get"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    post:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Yangi kurs yaratish (Faqat O'qituvchilar)"
+      description: |
+        Tizimda yangi kurs yaratish.
+        Faqat 'teacher' rolidagi o'qituvchilar yarata oladi.
+        Sukut bo'yicha status=False bo'ladi, chunki hali video darslar yuklanmagan.
+      operationId: "create_course_api_courses_post"
+      security:
+        - OAuth2PasswordBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseCreate"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/courses/{course_id}:
+    get:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Kurs tafsilotlarini olish"
+      description: "Bitta kurs haqida to'liq ma'lumot. Videolari bilan birga."
+      operationId: "get_course_detail_api_courses__course_id__get"
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    put:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Kursni tahrirlash va faollashtirish"
+      description: |
+        O'qituvchi o'z kursini tahrirlashi mumkin.
+        Agar kurs faollashtirilsa (status=True), tizim kursda kamida 3 ta pullik va 2 ta bepul video borligini tekshiradi.
+      operationId: "update_course_api_courses__course_id__put"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Kursni o'chirish"
+      description: |
+        Kursni va unga tegishli barcha videolarni bazadan o'chirish.
+        Faqat kurs egasi (o'qituvchi) yoki superadmin o'chira oladi.
+      operationId: "delete_course_api_courses__course_id__delete"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/courses/{course_id}/videos:
+    post:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Kursga yangi video qo'shish"
+      description: |
+        Kursga yangi video dars qo'shish.
+        Faqat kurs egasi bo'lgan o'qituvchi qo'shishi mumkin.
+      operationId: "add_video_api_courses__course_id__videos_post"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoCreate"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/courses/videos/{video_id}:
+    delete:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Videoni o'chirish"
+      description: "Video darsni o'chirish. Faqat kurs egasi o'chira oladi."
+      operationId: "delete_video_api_courses_videos__video_id__delete"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "video_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Video Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/courses/{course_id}/videos/upload:
+    post:
+      tags:
+        - "Kurslar va Videolar"
+      summary: "Kursga video fayl yuklash (Google Drive simulyatsiyasi)"
+      description: |
+        O'qituvchi o'z kompyuteridan video fayl yuklaydi.
+        Fayl tashqi xavfsiz bulut (tmpfiles.org) ga yuklanadi va bazaga havolasi yoziladi.
+        Local serverdagi vaqtinchalik fayl yuklab bo'lingach o'chiriladi.
+        Terminalda esa Google Drive API integratsiyasi loglari ko'rinadi.
+      operationId: "upload_video_api_courses__course_id__videos_upload_post"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/Body_upload_video_api_courses__course_id__videos_upload_post"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/comments:
+    post:
+      tags:
+        - "Kommentariyalar (Izohlar)"
+      summary: "Video ostiga izoh yozish"
+      description: |
+        Video ostiga izoh yozish. Agar video pullik bo'lsa, uni faqat sotib olganlar komentariya qila oladi.
+        Agar javob yozilayotgan bo'lsa (parent_comment_id berilgan), u ham tekshiriladi.
+      operationId: "create_comment_api_comments_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentCreate"
+        required: true
+      responses:
+        201:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/comments/video/{video_id}:
+    get:
+      tags:
+        - "Kommentariyalar (Izohlar)"
+      summary: "Videodagi barcha izohlarni olish"
+      description: "Video dars ostidagi barcha asosiy izohlar va ularga yozilgan javoblar (reply) daraxtini yuklaydi."
+      operationId: "get_video_comments_api_comments_video__video_id__get"
+      parameters:
+        - name: "video_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Video Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/CommentResponse"
+                title: "Response Get Video Comments Api Comments Video  Video Id  Get"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/purchases/{course_id}:
+    post:
+      tags:
+        - "Kurs Xaridlari"
+      summary: "Kursni sotib olish"
+      description: |
+        Tizimda kursni sotib olish.
+        Agar kurs allaqachon sotib olingan bo'lsa yoki kurs nofaol bo'lsa, xato qaytariladi.
+        Muvaffaqiyatli xariddan so'ng AmoCRM'ga sotuv (Lead) ma'lumotlari Celery orqali asinxron yuboriladi.
+      operationId: "purchase_course_api_purchases__course_id__post"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "course_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "Course Id"
+      responses:
+        201:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/purchases/my:
+    get:
+      tags:
+        - "Kurs Xaridlari"
+      summary: "Sotib olingan kurslarim"
+      description: "Tizimga kirgan foydalanuvchi tomonidan sotib olingan barcha faol xaridlar ro'yxatini yuklaydi."
+      operationId: "get_my_purchases_api_purchases_my_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PurchaseResponse"
+                type: "array"
+                title: "Response Get My Purchases Api Purchases My Get"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/freelance/vacancies:
+    post:
+      tags:
+        - "Freelance (Ish e'lonlari va CV)"
+      summary: "Yangi ish e'loni (Vakansiya) joylash"
+      description: "Tizimda yangi vakansiya (ish e'loni) yaratish. Buni istalgan tizim foydalanuvchisi qila oladi."
+      operationId: "create_vacancy_api_freelance_vacancies_post"
+      security:
+        - OAuth2PasswordBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FreelanceVacancyCreate"
+      responses:
+        201:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FreelanceVacancyResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    get:
+      tags:
+        - "Freelance (Ish e'lonlari va CV)"
+      summary: "Barcha ish e'lonlarini olish (Filtrlar bilan)"
+      description: |
+        Platformadagi barcha ish e'lonlari ro'yxatini yuklaydi.
+        `search` parametri orqali ish tavsifidan qidirish mumkin.
+      operationId: "get_vacancies_api_freelance_vacancies_get"
+      parameters:
+        - name: "search"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "string"
+              - type: "null"
+            title: "Search"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/FreelanceVacancyResponse"
+                title: "Response Get Vacancies Api Freelance Vacancies Get"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/freelance/cv:
+    post:
+      tags:
+        - "Freelance (Ish e'lonlari va CV)"
+      summary: "Rezyume (CV) yaratish yoki yangilash"
+      description: |
+        Foydalanuvchi o'z rezyumesini to'ldiradi. 
+        Bu amal bajarilganda, foydalanuvchi profiliga avtomatik ravishda 'freelancer' roli qo'shiladi.
+        Agar foydalanuvchining CVsi avval mavjud bo'lsa, u yangilanadi.
+      operationId: "create_or_update_cv_api_freelance_cv_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FreelanceCVCreate"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FreelanceCVResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/freelance/cvs:
+    get:
+      tags:
+        - "Freelance (Ish e'lonlari va CV)"
+      summary: "Barcha rezyumelarni (CV) olish (Filtrlar bilan)"
+      description: |
+        Platformadagi freelancer rezyumelari ro'yxatini yuklaydi.
+        `specialty` (mutaxassislik) va `experience` (tajriba) bo'yicha filtrlash imkoni mavjud.
+      operationId: "get_cvs_api_freelance_cvs_get"
+      parameters:
+        - name: "specialty"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "string"
+              - type: "null"
+            title: "Specialty"
+        - name: "experience"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "string"
+              - type: "null"
+            title: "Experience"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/FreelanceCVResponse"
+                title: "Response Get Cvs Api Freelance Cvs Get"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/freelance/cv/me:
+    get:
+      tags:
+        - "Freelance (Ish e'lonlari va CV)"
+      summary: "Shaxsiy rezyumemni olish"
+      description: "Tizimga kirgan foydalanuvchining shaxsiy rezyumesini qaytaradi."
+      operationId: "get_my_cv_api_freelance_cv_me_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FreelanceCVResponse"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/admin/stats:
+    get:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Platforma statistikasini olish (Redis Kesh)"
+      description: |
+        SuperAdmin uchun platforma statistikasi.
+        Redis keshidan tezkor o'qiladi.
+      operationId: "get_dashboard_stats_api_admin_stats_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+      security:
+        - OAuth2PasswordBearer: []
+  /api/admin/stats/clear-cache:
+    post:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Statistika keshini majburiy tozalash"
+      description: "Keshda qolib ketgan statistikani tozalab yuborish."
+      operationId: "force_clear_cache_api_admin_stats_clear_cache_post"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+      security:
+        - OAuth2PasswordBearer: []
+  /api/admin/sales:
+    get:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Barcha sotuvlar (Xaridlar) tarixini ko'rish"
+      description: |
+        Platformadagi barcha kurs sotuvlari ro'yxatini yuklaydi.
+        Qaysi kurs kimga, qancha narxda va qachon sotilgani.
+      operationId: "get_sales_history_api_admin_sales_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+      security:
+        - OAuth2PasswordBearer: []
+  /api/admin/users:
+    get:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Barcha foydalanuvchilar ro'yxatini olish"
+      description: "Platformadagi barcha foydalanuvchilarning to'liq ro'yxati (o'qituvchi profili bilan)."
+      operationId: "get_all_users_api_admin_users_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+                type: "array"
+                title: "Response Get All Users Api Admin Users Get"
+      security:
+        - OAuth2PasswordBearer: []
+  /api/admin/users/{user_id}:
+    get:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Bitta foydalanuvchi ma'lumotlarini olish"
+      description: "Bitta foydalanuvchining shaxsiy va profil ma'lumotlari."
+      operationId: "get_user_detail_api_admin_users__user_id__get"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "user_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "User Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    put:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Foydalanuvchini tahrirlash (Rollar yoki holatni o'zgartirish)"
+      description: "Foydalanuvchi ism-sharifi, roli (user, teacher, freelancer, superadmin) yoki faollik holatini tahrirlash."
+      operationId: "update_user_by_admin_api_admin_users__user_id__put"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "user_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "User Id"
+        - name: "is_active"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "boolean"
+              - type: "null"
+            title: "Is Active"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Body_update_user_by_admin_api_admin_users__user_id__put"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - "SuperAdmin Dashboard va CRUD"
+      summary: "Foydalanuvchini tizimdan o'chirish"
+      description: "Foydalanuvchini bazadan butunlay o'chirish (Kaskad o'chirish: profil va e'lonlari ham o'chib ketadi)."
+      operationId: "delete_user_api_admin_users__user_id__delete"
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: "user_id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            title: "User Id"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/amocrm/authorize:
+    get:
+      tags:
+        - "AmoCRM OAuth Integratsiyasi"
+      summary: "AmoCRM OAuth2 tizimiga yo'naltirish havolasi"
+      description: "SuperAdmin ushbu endpoint orqali AmoCRM hisobini ulash uchun yo'naltirish havolasini oladi."
+      operationId: "authorize_amocrm_api_amocrm_authorize_get"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+  /api/amocrm/callback:
+    get:
+      tags:
+        - "AmoCRM OAuth Integratsiyasi"
+      summary: "AmoCRM OAuth2 qayta qo'ng'iroq (Callback) URL"
+      description: |
+        AmoCRM foydalanuvchi hisobini bog'lagandan so'ng, tizimga qaytadigan havola.
+        Ushbu kod tokenlarga almashtiriladi va kelajakdagi so'rovlar uchun saqlanadi.
+      operationId: "amocrm_callback_api_amocrm_callback_get"
+      parameters:
+        - name: "code"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+            description: "AmoCRM tomonidan yuborilgan vaqtinchalik kod"
+            title: "Code"
+          description: "AmoCRM tomonidan yuborilgan vaqtinchalik kod"
+        - name: "state"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "string"
+              - type: "null"
+            title: "State"
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/amocrm/webhook:
+    post:
+      tags:
+        - "AmoCRM OAuth Integratsiyasi"
+      summary: "AmoCRM Webhook xabarlarini qabul qilish"
+      description: |
+        AmoCRM-da status o'zgarganda (masalan lead muvaffaqiyatli sotilganda) keladigan webhook.
+        Tizimda log yozib saqlaydi.
+      operationId: "amocrm_webhook_api_amocrm_webhook_post"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: "object"
+              title: "Payload"
+        required: true
+      responses:
+        200:
+          description: "Successful Response"
+          content:
+            application/json:
+              schema: {}
+        422:
+          description: "Validation Error"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+components:
+  schemas:
+    Body_login_api_auth_login_post:
+      properties:
+        grant_type:
+          anyOf:
+            - type: "string"
+              pattern: "^password$"
+            - type: "null"
+          title: "Grant Type"
+        username:
+          type: "string"
+          title: "Username"
+        password:
+          type: "string"
+          format: "password"
+          title: "Password"
+        scope:
+          type: "string"
+          title: "Scope"
+          default: ""
+        client_id:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Client Id"
+        client_secret:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          format: "password"
+          title: "Client Secret"
+      type: "object"
+      required:
+        - "username"
+        - "password"
+      title: "Body_login_api_auth_login_post"
+    Body_update_user_by_admin_api_admin_users__user_id__put:
+      properties:
+        user_in:
+          $ref: "#/components/schemas/UserUpdate"
+        roles:
+          anyOf:
+            - items:
+                type: "string"
+              type: "array"
+            - type: "null"
+          title: "Roles"
+      type: "object"
+      required:
+        - "user_in"
+      title: "Body_update_user_by_admin_api_admin_users__user_id__put"
+    Body_upload_video_api_courses__course_id__videos_upload_post:
+      properties:
+        title:
+          type: "string"
+          title: "Title"
+        order:
+          type: "integer"
+          title: "Order"
+        is_locked:
+          type: "boolean"
+          title: "Is Locked"
+        file:
+          type: "string"
+          format: "binary"
+          title: "File"
+      type: "object"
+      required:
+        - "title"
+        - "order"
+        - "is_locked"
+        - "file"
+      title: "Body_upload_video_api_courses__course_id__videos_upload_post"
+    CommentCreate:
+      properties:
+        video_id:
+          type: "integer"
+          title: "Video Id"
+          description: "Izoh yozilayotgan video ID raqami"
+        text:
+          type: "string"
+          title: "Text"
+          description: "Izoh matni"
+        parent_comment_id:
+          anyOf:
+            - type: "integer"
+            - type: "null"
+          title: "Parent Comment Id"
+          description: "Javob berilayotgan izohning ID-si (Reply tizimi uchun)"
+      type: "object"
+      required:
+        - "video_id"
+        - "text"
+      title: "CommentCreate"
+    CommentResponse:
+      properties:
+        id:
+          type: "integer"
+          title: "Id"
+        video_id:
+          type: "integer"
+          title: "Video Id"
+        user_id:
+          type: "integer"
+          title: "User Id"
+        text:
+          type: "string"
+          title: "Text"
+        parent_comment_id:
+          anyOf:
+            - type: "integer"
+            - type: "null"
+          title: "Parent Comment Id"
+        created_at:
+          type: "string"
+          format: "date-time"
+          title: "Created At"
+        user:
+          $ref: "#/components/schemas/CommentUser"
+        replies:
+          items:
+            $ref: "#/components/schemas/CommentResponse"
+          type: "array"
+          title: "Replies"
+          default: []
+      type: "object"
+      required:
+        - "id"
+        - "video_id"
+        - "user_id"
+        - "text"
+        - "created_at"
+        - "user"
+      title: "CommentResponse"
+    CommentUser:
+      properties:
+        full_name:
+          type: "string"
+          title: "Full Name"
+      type: "object"
+      required:
+        - "full_name"
+      title: "CommentUser"
+    CourseCreate:
+      properties:
+        title:
+          type: "string"
+          title: "Title"
+          description: "Kurs nomi"
+        price:
+          type: "number"
+          minimum: 0.0
+          title: "Price"
+          description: "Kurs narxi"
+        description:
+          anyOf:
+            - additionalProperties:
+                type: "string"
+              type: "object"
+            - type: "null"
+          title: "Description"
+          description: "Kurs tavsifi (Bo'limlar kalit-qiymat shaklida, masalan: {'Mundarija': '...', 'Talablar': '...'})"
+      type: "object"
+      required:
+        - "title"
+        - "price"
+      title: "CourseCreate"
+    CourseResponse:
+      properties:
+        title:
+          type: "string"
+          title: "Title"
+          description: "Kurs nomi"
+        price:
+          type: "number"
+          minimum: 0.0
+          title: "Price"
+          description: "Kurs narxi"
+        description:
+          anyOf:
+            - additionalProperties:
+                type: "string"
+              type: "object"
+            - type: "null"
+          title: "Description"
+          description: "Kurs tavsifi (Bo'limlar kalit-qiymat shaklida, masalan: {'Mundarija': '...', 'Talablar': '...'})"
+        id:
+          type: "integer"
+          title: "Id"
+        teacher_id:
+          type: "integer"
+          title: "Teacher Id"
+        status:
+          type: "boolean"
+          title: "Status"
+        created_at:
+          type: "string"
+          format: "date-time"
+          title: "Created At"
+        videos:
+          items:
+            $ref: "#/components/schemas/VideoResponse"
+          type: "array"
+          title: "Videos"
+          default: []
+      type: "object"
+      required:
+        - "title"
+        - "price"
+        - "id"
+        - "teacher_id"
+        - "status"
+        - "created_at"
+      title: "CourseResponse"
+    CourseUpdate:
+      properties:
+        title:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Title"
+          description: "Yangi kurs nomi"
+        price:
+          anyOf:
+            - type: "number"
+              minimum: 0.0
+            - type: "null"
+          title: "Price"
+          description: "Yangi kurs narxi"
+        description:
+          anyOf:
+            - additionalProperties:
+                type: "string"
+              type: "object"
+            - type: "null"
+          title: "Description"
+          description: "Yangi kurs tavsifi"
+        status:
+          anyOf:
+            - type: "boolean"
+            - type: "null"
+          title: "Status"
+          description: "Kurs holati (Faol/Nofaol)"
+      type: "object"
+      title: "CourseUpdate"
+    FreelanceCVCreate:
+      properties:
+        full_name:
+          type: "string"
+          title: "Full Name"
+          description: "Foydalanuvchining to'liq ismi (ism-familiya)"
+        age:
+          type: "integer"
+          minimum: 16.0
+          title: "Age"
+          description: "Yoshi (kamida 16 yosh)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram foydalanuvchi nomi"
+        specialty:
+          type: "string"
+          title: "Specialty"
+          description: "Sohasi (masalan: Python Backend Developer)"
+        expected_salary:
+          type: "string"
+          title: "Expected Salary"
+          description: "Kutilayotgan oylik maosh yoki ish haqi"
+        previous_work:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Previous Work"
+          description: "Oldingi ish joylari yoki tajribalari haqida matn"
+        experience:
+          type: "string"
+          title: "Experience"
+          description: "Tajribasi (Tanlov: 'Tajriba yo'q', '6 oy', '1 yil', '2 yil', '3 yil')"
+      type: "object"
+      required:
+        - "full_name"
+        - "age"
+        - "phone"
+        - "specialty"
+        - "expected_salary"
+        - "experience"
+      title: "FreelanceCVCreate"
+    FreelanceCVResponse:
+      properties:
+        full_name:
+          type: "string"
+          title: "Full Name"
+          description: "Foydalanuvchining to'liq ismi (ism-familiya)"
+        age:
+          type: "integer"
+          minimum: 16.0
+          title: "Age"
+          description: "Yoshi (kamida 16 yosh)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram foydalanuvchi nomi"
+        specialty:
+          type: "string"
+          title: "Specialty"
+          description: "Sohasi (masalan: Python Backend Developer)"
+        expected_salary:
+          type: "string"
+          title: "Expected Salary"
+          description: "Kutilayotgan oylik maosh yoki ish haqi"
+        previous_work:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Previous Work"
+          description: "Oldingi ish joylari yoki tajribalari haqida matn"
+        experience:
+          type: "string"
+          title: "Experience"
+          description: "Tajribasi (Tanlov: 'Tajriba yo'q', '6 oy', '1 yil', '2 yil', '3 yil')"
+        id:
+          type: "integer"
+          title: "Id"
+        user_id:
+          type: "integer"
+          title: "User Id"
+        created_at:
+          type: "string"
+          format: "date-time"
+          title: "Created At"
+      type: "object"
+      required:
+        - "full_name"
+        - "age"
+        - "phone"
+        - "specialty"
+        - "expected_salary"
+        - "experience"
+        - "id"
+        - "user_id"
+        - "created_at"
+      title: "FreelanceCVResponse"
+    FreelanceVacancyCreate:
+      properties:
+        client_name:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Client Name"
+          description: "E'lon beruvchi mijoz ismi (ixtiyoriy)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram manzili (ixtiyoriy)"
+        description:
+          type: "string"
+          title: "Description"
+          description: "Ish haqida batafsil ma'lumot, talablar"
+        price:
+          type: "string"
+          title: "Price"
+          description: "Ish haqi (Matn yoki raqam ko'rinishida)"
+          default: "kelishamiz"
+      type: "object"
+      required:
+        - "phone"
+        - "description"
+      title: "FreelanceVacancyCreate"
+    FreelanceVacancyResponse:
+      properties:
+        client_name:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Client Name"
+          description: "E'lon beruvchi mijoz ismi (ixtiyoriy)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram manzili (ixtiyoriy)"
+        description:
+          type: "string"
+          title: "Description"
+          description: "Ish haqida batafsil ma'lumot, talablar"
+        price:
+          type: "string"
+          title: "Price"
+          description: "Ish haqi (Matn yoki raqam ko'rinishida)"
+          default: "kelishamiz"
+        id:
+          type: "integer"
+          title: "Id"
+        user_id:
+          type: "integer"
+          title: "User Id"
+        created_at:
+          type: "string"
+          format: "date-time"
+          title: "Created At"
+      type: "object"
+      required:
+        - "phone"
+        - "description"
+        - "id"
+        - "user_id"
+        - "created_at"
+      title: "FreelanceVacancyResponse"
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: "#/components/schemas/ValidationError"
+          type: "array"
+          title: "Detail"
+      type: "object"
+      title: "HTTPValidationError"
+    PurchaseResponse:
+      properties:
+        id:
+          type: "integer"
+          title: "Id"
+        user_id:
+          type: "integer"
+          title: "User Id"
+        course_id:
+          type: "integer"
+          title: "Course Id"
+        price:
+          type: "number"
+          title: "Price"
+        payment_status:
+          type: "string"
+          title: "Payment Status"
+        purchase_date:
+          type: "string"
+          format: "date-time"
+          title: "Purchase Date"
+      type: "object"
+      required:
+        - "id"
+        - "user_id"
+        - "course_id"
+        - "price"
+        - "payment_status"
+        - "purchase_date"
+      title: "PurchaseResponse"
+    TeacherProfileCreate:
+      properties:
+        age:
+          type: "integer"
+          minimum: 18.0
+          title: "Age"
+          description: "O'qituvchining yoshi (kamida 18)"
+        specialty:
+          type: "string"
+          title: "Specialty"
+          description: "Mutaxassisligi (masalan: Python Backend Developer)"
+        experience_years:
+          type: "integer"
+          minimum: 0.0
+          title: "Experience Years"
+          description: "Ish staji (yil hisobida)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        address:
+          type: "string"
+          title: "Address"
+          description: "Manzili"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram foydalanuvchi nomi"
+        bio:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Bio"
+          description: "O'qituvchi haqida batafsil izoh"
+      type: "object"
+      required:
+        - "age"
+        - "specialty"
+        - "experience_years"
+        - "phone"
+        - "address"
+      title: "TeacherProfileCreate"
+    TeacherProfileResponse:
+      properties:
+        age:
+          type: "integer"
+          minimum: 18.0
+          title: "Age"
+          description: "O'qituvchining yoshi (kamida 18)"
+        specialty:
+          type: "string"
+          title: "Specialty"
+          description: "Mutaxassisligi (masalan: Python Backend Developer)"
+        experience_years:
+          type: "integer"
+          minimum: 0.0
+          title: "Experience Years"
+          description: "Ish staji (yil hisobida)"
+        phone:
+          type: "string"
+          title: "Phone"
+          description: "Aloqa uchun telefon raqami"
+        address:
+          type: "string"
+          title: "Address"
+          description: "Manzili"
+        telegram_username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Telegram Username"
+          description: "Telegram foydalanuvchi nomi"
+        bio:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Bio"
+          description: "O'qituvchi haqida batafsil izoh"
+        id:
+          type: "integer"
+          title: "Id"
+        user_id:
+          type: "integer"
+          title: "User Id"
+      type: "object"
+      required:
+        - "age"
+        - "specialty"
+        - "experience_years"
+        - "phone"
+        - "address"
+        - "id"
+        - "user_id"
+      title: "TeacherProfileResponse"
+    Token:
+      properties:
+        access_token:
+          type: "string"
+          title: "Access Token"
+        refresh_token:
+          type: "string"
+          title: "Refresh Token"
+        token_type:
+          type: "string"
+          title: "Token Type"
+          default: "bearer"
+      type: "object"
+      required:
+        - "access_token"
+        - "refresh_token"
+      title: "Token"
+    TokenRefreshRequest:
+      properties:
+        refresh_token:
+          type: "string"
+          title: "Refresh Token"
+      type: "object"
+      required:
+        - "refresh_token"
+      title: "TokenRefreshRequest"
+    UserCreate:
+      properties:
+        username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Username"
+          description: "Foydalanuvchi nomi (ixtiyoriy)"
+        full_name:
+          type: "string"
+          title: "Full Name"
+          description: "Foydalanuvchi ism-familiyasi"
+        email:
+          anyOf:
+            - type: "string"
+              format: "email"
+            - type: "null"
+          title: "Email"
+          description: "Foydalanuvchi elektron pochtasi (ixtiyoriy)"
+        phone:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Phone"
+          description: "Telefon raqami (ixtiyoriy)"
+        password:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Password"
+          description: "Akkaunt paroli (ixtiyoriy)"
+      type: "object"
+      required:
+        - "full_name"
+      title: "UserCreate"
+    UserRegisterResponse:
+      properties:
+        id:
+          type: "integer"
+          title: "Id"
+        username:
+          type: "string"
+          title: "Username"
+        full_name:
+          type: "string"
+          title: "Full Name"
+        email:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Email"
+        phone:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Phone"
+        generated_username:
+          type: "string"
+          title: "Generated Username"
+        generated_password:
+          type: "string"
+          title: "Generated Password"
+      type: "object"
+      required:
+        - "id"
+        - "username"
+        - "full_name"
+        - "generated_username"
+        - "generated_password"
+      title: "UserRegisterResponse"
+    UserResponse:
+      properties:
+        username:
+          type: "string"
+          title: "Username"
+          description: "Foydalanuvchi nomi (username)"
+        full_name:
+          type: "string"
+          title: "Full Name"
+          description: "Foydalanuvchi ism-familiyasi"
+        email:
+          anyOf:
+            - type: "string"
+              format: "email"
+            - type: "null"
+          title: "Email"
+          description: "Foydalanuvchi elektron pochtasi (ixtiyoriy)"
+        phone:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Phone"
+          description: "Telefon raqami (ixtiyoriy)"
+        id:
+          type: "integer"
+          title: "Id"
+        roles:
+          items:
+            type: "string"
+          type: "array"
+          title: "Roles"
+          default_list: []
+        is_active:
+          type: "boolean"
+          title: "Is Active"
+        created_at:
+          type: "string"
+          format: "date-time"
+          title: "Created At"
+        teacher_profile:
+          anyOf:
+            - $ref: "#/components/schemas/TeacherProfileResponse"
+            - type: "null"
+      type: "object"
+      required:
+        - "username"
+        - "full_name"
+        - "id"
+        - "roles"
+        - "is_active"
+        - "created_at"
+      title: "UserResponse"
+    UserUpdate:
+      properties:
+        username:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Username"
+          description: "Yangi foydalanuvchi nomi"
+        full_name:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Full Name"
+          description: "Yangi ism-familiya"
+        email:
+          anyOf:
+            - type: "string"
+              format: "email"
+            - type: "null"
+          title: "Email"
+          description: "Yangi elektron pochta"
+        phone:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Phone"
+          description: "Yangi telefon raqami"
+        password:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Password"
+          description: "Yangi parol (kamida 6 ta belgi)"
+      type: "object"
+      title: "UserUpdate"
+    UserUpdateResponse:
+      properties:
+        user:
+          $ref: "#/components/schemas/UserResponse"
+        access_token:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Access Token"
+        refresh_token:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Refresh Token"
+        token_type:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Token Type"
+      type: "object"
+      required:
+        - "user"
+      title: "UserUpdateResponse"
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: "string"
+              - type: "integer"
+          type: "array"
+          title: "Location"
+        msg:
+          type: "string"
+          title: "Message"
+        type:
+          type: "string"
+          title: "Error Type"
+        input:
+          title: "Input"
+        ctx:
+          type: "object"
+          title: "Context"
+      type: "object"
+      required:
+        - "loc"
+        - "msg"
+        - "type"
+      title: "ValidationError"
+    VideoCreate:
+      properties:
+        title:
+          type: "string"
+          title: "Title"
+          description: "Video dars sarlavhasi"
+        google_drive_link:
+          type: "string"
+          title: "Google Drive Link"
+          description: "Google Drive havolasi"
+        is_locked:
+          type: "boolean"
+          title: "Is Locked"
+          description: "Video qulflanganligi (pullik ekanligi)"
+          default: true
+        order:
+          type: "integer"
+          minimum: 1.0
+          title: "Order"
+          description: "Videoning tartib raqami"
+          default: 1
+        price:
+          type: "number"
+          title: "Price"
+          description: "Video alohida sotilsa, uning narxi (ixtiyoriy)"
+          default: 0.0
+      type: "object"
+      required:
+        - "title"
+        - "google_drive_link"
+      title: "VideoCreate"
+    VideoResponse:
+      properties:
+        id:
+          type: "integer"
+          title: "Id"
+        course_id:
+          type: "integer"
+          title: "Course Id"
+        title:
+          type: "string"
+          title: "Title"
+        google_drive_link:
+          anyOf:
+            - type: "string"
+            - type: "null"
+          title: "Google Drive Link"
+          description: "Google Drive havolasi (qulflangan bo'lsa yashiriladi)"
+        is_locked:
+          type: "boolean"
+          title: "Is Locked"
+        order:
+          type: "integer"
+          title: "Order"
+        price:
+          type: "number"
+          title: "Price"
+      type: "object"
+      required:
+        - "id"
+        - "course_id"
+        - "title"
+        - "is_locked"
+        - "order"
+        - "price"
+      title: "VideoResponse"
+  securitySchemes:
+    OAuth2PasswordBearer:
+      type: "oauth2"
+      flows:
+        password:
+          scopes: {}
+          tokenUrl: "api/auth/login"
+servers:
+  - url: "http://127.0.0.1:8000"
+    description: "Lokal rivojlantirish serveri"
